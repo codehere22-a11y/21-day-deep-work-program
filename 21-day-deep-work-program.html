@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0c0c10">
+<title>21-Day Deep Work System — Focus Protocol</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0c0c10; --s1:#131318; --s2:#1a1a22; --s3:#22222e;
+  --ink:#f0eef8; --muted:#52505e; --muted2:#9a98b0;
+  --w1:#e8c547; --w1d:rgba(232,197,71,0.1); --w1b:rgba(232,197,71,0.2);
+  --w2:#47b8e8; --w2d:rgba(71,184,232,0.1); --w2b:rgba(71,184,232,0.2);
+  --w3:#47e8a0; --w3d:rgba(71,232,160,0.1); --w3b:rgba(71,232,160,0.2);
+  --red:#e84747; --redd:rgba(232,71,71,0.1);
+  --border:rgba(255,255,255,0.05); --border2:rgba(255,255,255,0.09); --border3:rgba(255,255,255,0.15);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh;}
+.screen.active{display:block;}
+
+/* ── NAV ── */
+.topnav{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,16,0.95);backdrop-filter:blur(10px);z-index:50;}
+.tn-logo{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.08em;}
+.tn-right{display:flex;align-items:center;gap:12px;}
+.tn-progress{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted2);}
+.tn-back{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted2);cursor:pointer;padding:6px 10px;border:1px solid var(--border2);border-radius:6px;transition:all 0.15s;}
+.tn-back:hover{color:var(--ink);border-color:var(--border3);}
+
+/* ── DASHBOARD ── */
+.dash{padding:32px 24px 80px;max-width:540px;margin:0 auto;}
+.dash-hero{margin-bottom:32px;}
+.dash-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;}
+.dash-title{font-family:'Playfair Display',serif;font-size:clamp(32px,8vw,52px);line-height:1.05;margin-bottom:8px;}
+.dash-title em{font-style:italic;color:var(--w1);}
+.dash-sub{font-size:14px;color:var(--muted2);line-height:1.7;}
+
+/* Overall progress bar */
+.overall-progress{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:24px;}
+.op-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.op-label{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;}
+.op-val{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink);}
+.op-bar{height:6px;background:var(--s3);border-radius:3px;overflow:hidden;margin-bottom:10px;}
+.op-fill{height:100%;border-radius:3px;transition:width 0.8s cubic-bezier(.4,0,.2,1);}
+.op-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.op-stat{text-align:center;}
+.ops-num{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:500;line-height:1;}
+.ops-label{font-family:'IBM Plex Mono',monospace;font-size:8px;color:var(--muted);margin-top:3px;}
+
+/* Week sections */
+.week-section{margin-bottom:28px;}
+.ws-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.ws-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;padding:4px 10px;border-radius:4px;letter-spacing:0.06em;}
+.ws-title{font-size:14px;font-weight:500;color:var(--ink);}
+.ws-sub{font-size:12px;color:var(--muted2);}
+
+/* Day cards */
+.day-grid{display:flex;flex-direction:column;gap:8px;}
+.day-card{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:14px;}
+.day-card:hover:not(.locked){border-color:var(--border3);background:var(--s2);}
+.day-card:active:not(.locked){transform:scale(0.99);}
+.day-card.locked{opacity:0.35;cursor:not-allowed;}
+.day-card.completed{border-color:rgba(71,232,160,0.2);background:rgba(71,232,160,0.04);}
+.day-card.today-card{border-width:1.5px;}
+.dc-num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);min-width:36px;flex-shrink:0;}
+.dc-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;transition:all 0.2s;}
+.dc-info{flex:1;min-width:0;}
+.dc-title{font-size:14px;font-weight:500;color:var(--ink);margin-bottom:2px;}
+.day-card.locked .dc-title{color:var(--muted2);}
+.dc-sub{font-size:11px;color:var(--muted2);}
+.dc-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;padding:3px 7px;border-radius:4px;flex-shrink:0;}
+.dc-arrow{font-size:12px;color:var(--muted);flex-shrink:0;}
+
+/* ── DAY PAGE ── */
+.daypage{padding:0;max-width:600px;margin:0 auto;}
+.day-hero{padding:32px 24px 0;}
+.dh-week{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:8px;}
+.dh-num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:6px;}
+.dh-title{font-family:'Playfair Display',serif;font-size:clamp(26px,6vw,40px);line-height:1.15;margin-bottom:10px;}
+.dh-premise{font-size:14px;color:var(--muted2);line-height:1.8;margin-bottom:28px;border-left:2px solid;padding-left:14px;}
+
+/* Tabs inside day */
+.day-tabs{display:flex;border-bottom:1px solid var(--border);padding:0 24px;margin-bottom:0;overflow-x:auto;scrollbar-width:none;}
+.day-tabs::-webkit-scrollbar{display:none;}
+.dtab{padding:10px 14px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.06em;color:var(--muted);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:all 0.15s;}
+.dtab.active{color:var(--ink);border-bottom-color:var(--ink);}
+
+.dtab-content{padding:24px;display:none;}
+.dtab-content.active{display:block;}
+
+/* Lesson content */
+.lesson-body{font-size:15px;line-height:1.85;color:var(--muted2);}
+.lesson-body p{margin-bottom:16px;}
+.lesson-body strong{color:var(--ink);font-weight:500;}
+.lesson-body em{font-style:italic;color:var(--ink);}
+.lesson-pull{font-family:'Playfair Display',serif;font-size:clamp(18px,4vw,24px);font-style:italic;color:var(--ink);border-left:3px solid;padding-left:16px;margin:24px 0;line-height:1.4;}
+.key-insight{border-radius:10px;padding:16px;margin:20px 0;}
+.ki-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;}
+.ki-text{font-size:13px;line-height:1.7;}
+
+/* Protocol */
+.protocol-steps{display:flex;flex-direction:column;gap:12px;}
+.ps-item{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all 0.2s;}
+.ps-item.done{border-color:rgba(71,232,160,0.3);background:rgba(71,232,160,0.05);}
+.ps-top{display:flex;align-items:center;gap:12px;}
+.ps-chk{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--border3);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.ps-item.done .ps-chk{background:var(--w3);border-color:var(--w3);}
+.ps-item.done .ps-chk::after{content:'';display:block;width:11px;height:7px;border-left:2px solid #0c1a10;border-bottom:2px solid #0c1a10;transform:rotate(-45deg) translateY(-1px);}
+.ps-title{font-size:14px;font-weight:500;flex:1;}
+.ps-time{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);flex-shrink:0;}
+.ps-body{font-size:13px;color:var(--muted2);line-height:1.7;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:none;}
+.ps-item.open .ps-body{display:block;}
+.ps-item.done .ps-title{text-decoration:line-through;color:var(--muted2);}
+
+/* Timer in protocol */
+.mini-timer{display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--s2);border-radius:8px;padding:10px 12px;}
+.mt-display{font-family:'IBM Plex Mono',monospace;font-size:18px;color:var(--ink);min-width:60px;}
+.mt-btn{padding:7px 14px;border:none;border-radius:6px;font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.15s;}
+.mt-start{background:var(--w3);color:#0a1a10;}
+.mt-start.running{background:var(--s3);color:var(--ink);border:1px solid var(--border2);}
+.mt-start:active{transform:scale(0.97);}
+
+/* Journal */
+.journal-prompts{display:flex;flex-direction:column;gap:14px;}
+.jp-item{}
+.jp-label{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;}
+.jp-input{width:100%;background:var(--s1);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--ink);font-family:'IBM Plex Sans',sans-serif;outline:none;resize:none;line-height:1.7;transition:border-color 0.2s;min-height:72px;}
+.jp-input:focus{border-color:var(--border3);}
+.jp-input::placeholder{color:var(--muted);}
+.jp-deep{font-family:'Playfair Display',serif;font-size:clamp(16px,4vw,20px);font-style:italic;color:var(--ink);border-left:2px solid var(--border3);padding-left:14px;margin:20px 0;line-height:1.5;}
+
+/* Complete day button */
+.complete-day-btn{display:block;width:100%;padding:16px;border:none;border-radius:12px;font-size:15px;font-weight:500;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;transition:all 0.2s;margin-top:8px;}
+.complete-day-btn:active{transform:scale(0.98);}
+.complete-day-btn.disabled{opacity:0.3;pointer-events:none;}
+
+/* Day complete overlay */
+.day-complete{display:none;text-align:center;padding:40px 24px 60px;}
+.day-complete.show{display:block;}
+.dc-big{font-family:'Playfair Display',serif;font-size:clamp(28px,7vw,44px);font-style:italic;margin-bottom:10px;animation:popIn 0.6s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes popIn{from{opacity:0;transform:scale(0.7);}to{opacity:1;transform:scale(1);}}
+.dc-emoji{font-size:64px;display:block;margin-bottom:16px;animation:popIn 0.6s 0.1s cubic-bezier(.34,1.56,.64,1) both;}
+.dc-next-card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:20px;margin:24px 0;text-align:left;}
+.dcnc-label{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em;margin-bottom:8px;}
+.dcnc-title{font-size:15px;font-weight:500;margin-bottom:4px;}
+.dcnc-sub{font-size:13px;color:var(--muted2);}
+.back-dash-btn{display:block;width:100%;padding:14px;background:var(--s2);color:var(--ink);border:1px solid var(--border2);border-radius:10px;font-family:'IBM Plex Sans',sans-serif;font-size:14px;cursor:pointer;transition:all 0.15s;margin-top:10px;}
+.back-dash-btn:hover{border-color:var(--border3);}
+
+/* Week review */
+.review-card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px;}
+.rc-header{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px;}
+.review-q{font-size:14px;font-weight:500;color:var(--ink);margin-bottom:6px;}
+.review-a{width:100%;background:var(--s2);border:1px solid var(--border2);border-radius:8px;padding:12px;font-size:13px;color:var(--ink);font-family:'IBM Plex Sans',sans-serif;outline:none;resize:none;min-height:60px;line-height:1.7;transition:border-color 0.2s;}
+.review-a:focus{border-color:var(--border3);}
+.review-a::placeholder{color:var(--muted);}
+
+/* Certificate */
+.cert-wrap{padding:32px 24px 60px;max-width:540px;margin:0 auto;text-align:center;}
+.cert-card{background:var(--s1);border:2px solid var(--w1);border-radius:20px;padding:40px 32px;position:relative;overflow:hidden;margin-bottom:24px;}
+.cert-bg-lines{position:absolute;inset:0;opacity:0.03;background-image:repeating-linear-gradient(0deg,var(--ink) 0,var(--ink) 1px,transparent 1px,transparent 40px),repeating-linear-gradient(90deg,var(--ink) 0,var(--ink) 1px,transparent 1px,transparent 40px);}
+.cert-inner{position:relative;}
+.cert-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--w1);letter-spacing:0.2em;margin-bottom:16px;}
+.cert-title{font-family:'Playfair Display',serif;font-size:clamp(28px,6vw,40px);font-style:italic;margin-bottom:8px;color:var(--ink);}
+.cert-name{font-family:'Playfair Display',serif;font-size:clamp(18px,4vw,26px);color:var(--w1);margin:16px 0;}
+.cert-sub{font-size:13px;color:var(--muted2);line-height:1.7;margin-bottom:20px;}
+.cert-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0;}
+.cstat{background:var(--s2);border-radius:8px;padding:12px;}
+.cstat-val{font-family:'IBM Plex Mono',monospace;font-size:20px;color:var(--w3);font-weight:500;}
+.cstat-label{font-family:'IBM Plex Mono',monospace;font-size:8px;color:var(--muted);margin-top:3px;}
+.cert-date{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-top:16px;}
+.cert-seal{font-size:40px;margin-bottom:12px;}
+.share-cert-btn{display:block;width:100%;padding:14px;background:var(--w1);color:#1a1200;border:none;border-radius:10px;font-size:14px;font-weight:500;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;transition:all 0.2s;margin-bottom:10px;}
+.share-cert-btn:hover{background:#f5d766;}
+.upgrade-cert-btn{display:block;width:100%;padding:14px;background:var(--w2d);color:var(--w2);border:1px solid var(--w2b);border-radius:10px;font-size:14px;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;transition:all 0.2s;}
+.upgrade-cert-btn:hover{background:var(--w2b);}
+
+/* Animations */
+.fade-in{opacity:0;animation:fadeIn 0.5s forwards;}
+@keyframes fadeIn{to{opacity:1;}}
+.slide-up{opacity:0;transform:translateY(16px);animation:slideUp 0.4s forwards;}
+@keyframes slideUp{to{opacity:1;transform:translateY(0);}}
+
+@media(max-width:480px){
+  .dash{padding:24px 16px 80px;}
+  .day-hero,.dtab-content,.cert-wrap{padding-left:16px;padding-right:16px;}
+  .day-tabs{padding:0 16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ── DASHBOARD ── -->
+<div class="screen active" id="screen-dash">
+  <div class="topnav">
+    <div class="tn-logo">// 21-day deep work system</div>
+    <div class="tn-right">
+      <div class="tn-progress" id="nav-progress">0 / 21</div>
+    </div>
+  </div>
+  <div class="dash">
+    <div class="dash-hero slide-up">
+      <div class="dash-eyebrow">Focus Protocol · Tier 2</div>
+      <h1 class="dash-title">21-Day Deep<br>Work <em>System</em></h1>
+      <p class="dash-sub" id="dash-sub-text">One day at a time. One page, ten minutes. A permanent transformation.</p>
+    </div>
+    <div class="overall-progress slide-up" style="animation-delay:0.1s">
+      <div class="op-top">
+        <div class="op-label">Overall progress</div>
+        <div class="op-val" id="op-val-text">0 of 21 days</div>
+      </div>
+      <div class="op-bar"><div class="op-fill" id="op-fill" style="width:0%"></div></div>
+      <div class="op-stats">
+        <div class="op-stat">
+          <div class="ops-num" id="stat-done" style="color:var(--w3)">0</div>
+          <div class="ops-label">COMPLETED</div>
+        </div>
+        <div class="op-stat">
+          <div class="ops-num" id="stat-streak" style="color:var(--w1)">0</div>
+          <div class="ops-label">DAY STREAK</div>
+        </div>
+        <div class="op-stat">
+          <div class="ops-num" id="stat-left" style="color:var(--muted2)">21</div>
+          <div class="ops-label">REMAINING</div>
+        </div>
+      </div>
+    </div>
+    <div id="week-sections"></div>
+  </div>
+</div>
+
+<!-- ── DAY PAGE ── -->
+<div class="screen" id="screen-day">
+  <div class="topnav">
+    <div class="tn-back" onclick="showDash()">← Dashboard</div>
+    <div class="tn-right">
+      <div class="tn-progress" id="day-nav-label">Day 1</div>
+    </div>
+  </div>
+  <div class="daypage">
+    <div class="day-hero" id="day-hero"></div>
+    <div class="day-tabs" id="day-tabs">
+      <button class="dtab active" onclick="switchDayTab('lesson',this)">Lesson</button>
+      <button class="dtab" onclick="switchDayTab('protocol',this)">Protocol</button>
+      <button class="dtab" onclick="switchDayTab('journal',this)">Journal</button>
+    </div>
+    <div class="dtab-content active" id="dtab-lesson"></div>
+    <div class="dtab-content" id="dtab-protocol"></div>
+    <div class="dtab-content" id="dtab-journal"></div>
+    <div class="day-complete" id="day-complete"></div>
+  </div>
+</div>
+
+<!-- ── CERTIFICATE ── -->
+<div class="screen" id="screen-cert">
+  <div class="topnav">
+    <div class="tn-back" onclick="showDash()">← Dashboard</div>
+    <div class="tn-right"><div class="tn-progress">Programme Complete</div></div>
+  </div>
+  <div class="cert-wrap" id="cert-wrap"></div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════
+   DATA STORE
+════════════════════════════════════════════════════ */
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+
+let progress = load('dw21_progress', {});   // {dayNum: {completed, journal:{}, protocolChecks:[], date}}
+let startDate = load('dw21_start', null);
+const today = new Date().toDateString();
+
+/* ════════════════════════════════════════════════════
+   21 DAYS DATA
+════════════════════════════════════════════════════ */
+const DAYS = [
+  // ── WEEK 1: FOUNDATION ──
+  {
+    week:1, day:1, title:"Distraction Audit", phase:"Foundation",
+    premise:"Before you can fix distraction, you need to see it clearly. Not vaguely — precisely. Today you map every way your attention bleeds, honestly and without judgment. This is the most important diagnostic of the entire programme.",
+    lesson:`<p>Most people underestimate how distracted they are because distraction happens in small fragments. A two-minute scroll here, a notification glance there. Individually, each seems harmless. Collectively, they are catastrophic.</p>
+<p>Dr. Gloria Mark at UC Irvine found that after a digital interruption, it takes an average of <strong>23 minutes and 15 seconds</strong> to return to full concentration. Not 2 minutes. Twenty-three. This means that 10 phone checks during a workday does not cost you 20 minutes — it costs you potentially <strong>four hours</strong> of fractured attention.</p>
+<div class="lesson-pull" style="border-color:var(--w1)">The enemy is not the phone. It is the invisible cost you never calculated.</div>
+<p>Today's goal is simple: <em>calculate the cost</em>. By the end of today, you will know exactly where your attention goes, what triggers each distraction, and which three sources account for 80% of your focus loss.</p>
+<div class="key-insight" style="background:var(--w1d);border:1px solid var(--w1b)"><div class="ki-label" style="color:var(--w1)">Key insight</div><div class="ki-text">You cannot fix what you have not measured. The distraction audit is the most valuable 90 minutes you will spend this week.</div></div>`,
+    protocol:[
+      {title:"Morning: List every digital habit",time:"15 min",body:"Before starting any work, sit with a blank piece of paper. Write every app you check habitually, every notification type you receive, every website you visit during work hours. Be exhaustive. Include the uncomfortable ones.",timer:15},
+      {title:"Work block: Tally your distractions",time:"90 min",body:"Set a 90-minute timer. Work on your most important task. Every time you notice your attention pulled away — phone, tab switch, daydream, checking something — make one tally mark on paper. Do not judge. Just count.",timer:90},
+      {title:"Evening: Analyse your results",time:"10 min",body:"Count your tally marks. Categorise them: Digital (phone/social), Notification-driven, People, Internal (anxiety/avoidance), Boredom. Your top category is your primary target for the rest of this week.",timer:10},
+    ],
+    journal:["What were my top 3 distraction sources today?","How many tally marks did I make in 90 minutes?","What surprised me most about my own distraction patterns?"],
+    deepQ:"If you could only eliminate one distraction permanently, which one would have the biggest impact on your work — and why have you not eliminated it yet?"
+  },
+  {
+    week:1, day:2, title:"Environment Design", phase:"Foundation",
+    premise:"Your environment shapes your behaviour more powerfully than your willpower does. Every single time. Today you redesign the physical and digital space around your work so that focus becomes the path of least resistance.",
+    lesson:`<p>James Clear, in Atomic Habits, argues that <strong>environment is the invisible hand that shapes human behaviour</strong>. We think we are making choices. In reality, we are largely responding to cues in our surroundings.</p>
+<p>Every social media app on your home screen is a cue. Every unread notification is a cue. Every open browser tab is a cue. Your cluttered desk is a cue. All of them are pulling on your attention before you have made a single conscious decision about where to direct it.</p>
+<div class="lesson-pull" style="border-color:var(--w1)">Design your environment for the person you want to become, not the person you currently are.</div>
+<p>Today is about making focus frictionless and distraction effortful. You will redesign your phone, your physical workspace, and your digital environment so that the default action — the thing you do without thinking — supports deep work rather than undermining it.</p>
+<div class="key-insight" style="background:var(--w1d);border:1px solid var(--w1b)"><div class="ki-label" style="color:var(--w1)">Key insight</div><div class="ki-text">Move social apps off your home screen. You don't need to delete them — just require one extra step to access them. Friction is your friend.</div></div>`,
+    protocol:[
+      {title:"Phone surgery",time:"10 min",body:"Delete every social media app from your home screen. Move them to a folder on page 3 of your phone. Change your wallpaper to something calm and intentional. Turn off all notifications except calls from saved contacts.",timer:10},
+      {title:"Workspace audit",time:"15 min",body:"Clear your desk of everything that is not related to your current work. Identify your deep work location — a specific chair, desk, or room. Tell anyone who might interrupt you that you are unavailable during your focus hours.",timer:15},
+      {title:"Digital environment",time:"15 min",body:"Install a tab limiter browser extension. Close all tabs except what you need for the next 90 minutes. Set your email to check only twice per day. Set Slack/Teams to DND during your morning focus block.",timer:15},
+    ],
+    journal:["What environment changes did I make today?","How did my workspace feel different after the changes?","What is one environment change I kept resisting and why?"],
+    deepQ:"What does your ideal deep work environment look, sound, and feel like — and what is the smallest change you could make tomorrow morning to move 10% closer to it?"
+  },
+  {
+    week:1, day:3, title:"First Full Deep Block", phase:"Foundation",
+    premise:"Theory ends today. Today you run your first intentional 90-minute deep work session — properly set up, properly defended, properly tracked. This is the core skill. Everything else is scaffolding.",
+    lesson:`<p>Cal Newport defines deep work as <strong>professional activities performed in a state of distraction-free concentration that push your cognitive capabilities to their limit</strong>. The key word is limit. This is uncomfortable by design.</p>
+<p>Deep work is not the same as flow. Flow is a state where things feel effortless. Deep work is often the opposite — effortful, slow, frustrating. That frustration is not a sign you are doing it wrong. It is the signal that your brain is rewiring.</p>
+<div class="lesson-pull" style="border-color:var(--w1)">The discomfort of deep work is not a bug. It is the growth signal. When it feels hard, you are doing it right.</div>
+<p>In today's session, you will likely feel the urge to check something after about 8–12 minutes. That urge is the distraction reflex. Do not act on it. Note it, let it pass, return to your task. Each time you resist, the reflex weakens slightly.</p>
+<div class="key-insight" style="background:var(--w1d);border:1px solid var(--w1b)"><div class="ki-label" style="color:var(--w1)">Key insight</div><div class="ki-text">Your first session baseline is your starting point, not a judgment. Most people manage 8–15 minutes of real focus on their first attempt. After 21 days, most reach 60–90 minutes.</div></div>`,
+    protocol:[
+      {title:"Pre-session ritual (5 min)",time:"5 min",body:"Write your ONE task on paper. Phone in another room — not silent, in another room. Close everything on your computer except what you need. Take three slow breaths. Start the timer.",timer:5},
+      {title:"Deep work block (90 min)",time:"90 min",body:"Work on only that one task. Use the Deep Work Timer app. Every time you feel distracted, tap the tally counter instead of switching tabs. Your only metric today: did you stay with the task?",timer:90},
+      {title:"Post-session debrief (5 min)",time:"5 min",body:"Write: What did you produce? How many distractions did you notice (not tally, but total distractions)? What minute did the first strong urge to stop appear? This data matters for tomorrow.",timer:5},
+    ],
+    journal:["What did I produce in the 90-minute block?","At what minute did I feel the first strong urge to stop or switch?","What was my distraction tally — and what triggered each one?"],
+    deepQ:"If you ran this exact session every morning for a year, what would be different about your work and life at the end of it?"
+  },
+  {
+    week:1, day:4, title:"Scheduling Mastery", phase:"Foundation",
+    premise:"Deep work does not happen by accident. It requires deliberate planning at three levels: the season, the week, and the day. Today you learn multiscale planning — the system that ensures your deep work blocks happen before the day fills with noise.",
+    lesson:`<p>Most people plan reactively. They check their calendar in the morning and fill gaps with whatever arrives first. This is how the most important work never gets done — because the most important work rarely arrives urgently in your inbox. It has to be protected in advance.</p>
+<p>Multiscale planning works at three levels: <strong>seasonal</strong> (what matters in the next 90 days), <strong>weekly</strong> (how the reality of this week's schedule supports your seasonal goals), and <strong>daily</strong> (time-blocking every hour with a specific task).</p>
+<div class="lesson-pull" style="border-color:var(--w1)">Every hour of your day should have a job. Not a to-do list — a job. A specific task assigned to a specific time.</div>
+<p>The weekly planning session is the most important ritual in the system. Spend 30 minutes every Sunday looking at the week ahead, blocking your three non-negotiable deep work windows, and arranging everything else around them. Deep work is first. Everything else fills the gaps.</p>
+<div class="key-insight" style="background:var(--w1d);border:1px solid var(--w1b)"><div class="ki-label" style="color:var(--w1)">Key insight</div><div class="ki-text">Time blocking is not rigid. When your plan breaks, re-plan the rest of the day. The goal is intention, not perfection.</div></div>`,
+    protocol:[
+      {title:"Seasonal goal (10 min)",time:"10 min",body:"Write one sentence: what is the most important professional outcome you want to achieve in the next 90 days? This is your anchor. Every week's planning should support it.",timer:10},
+      {title:"Weekly architecture (20 min)",time:"20 min",body:"Open your calendar. Block three 90-minute 'DEEP WORK' events for this week — non-negotiable, treated like meetings you cannot miss. Put them in your peak energy window (usually morning for most people).",timer:20},
+      {title:"Today's time block (10 min)",time:"10 min",body:"Write out today's remaining hours with a specific task for each block. Include shallow work, breaks, and your shutdown time. Every hour has a job. Do this on paper, not digitally.",timer:10},
+    ],
+    journal:["What is my 90-day seasonal goal?","Where are my three non-negotiable deep work blocks this week?","What is the biggest obstacle to protecting these blocks?"],
+    deepQ:"What would your schedule look like if protecting your deep work time was treated with the same seriousness as a meeting with your most important client?"
+  },
+  {
+    week:1, day:5, title:"The Shutdown Protocol", phase:"Foundation",
+    premise:"You cannot do deep work sustainably if you never fully recover from it. The shutdown protocol installs a hard boundary between work and rest — one that your brain learns to respect. After one week, your evenings will be different.",
+    lesson:`<p>Bluma Zeigarnik discovered in 1927 that the human brain gives disproportionate attention to unfinished tasks. Incomplete work stays active in working memory, consuming cognitive resources even when you are not consciously thinking about it.</p>
+<p>This is why professionals who never formally stop working never fully rest. Their brain is constantly cycling through open loops — the email not yet sent, the task not yet completed, the conversation not yet resolved. This is what <strong>cognitive overload</strong> looks like from the inside.</p>
+<div class="lesson-pull" style="border-color:var(--w1)">The shutdown ritual does not close your work. It closes your brain's need to monitor your work.</div>
+<p>The ritual works because it satisfies the Zeigarnik loop. When you write down every unfinished task, your brain receives the signal: this is captured. It no longer needs to hold it in working memory. The evening becomes cognitively available for rest, presence, and recovery.</p>
+<div class="key-insight" style="background:var(--w1d);border:1px solid var(--w1b)"><div class="ki-label" style="color:var(--w1)">Key insight</div><div class="ki-text">Say the shutdown phrase aloud: "Shutdown complete." Over time, this becomes a Pavlovian cue that your brain associates with genuine rest. Conditioning is real.</div></div>`,
+    protocol:[
+      {title:"Brain dump everything",time:"5 min",body:"Write every unfinished task, open project, worry, or idea onto paper or a notes app. Be exhaustive. The act of writing is what closes the loop — not just thinking about it.",timer:5},
+      {title:"Review tomorrow",time:"3 min",body:"Look at tomorrow's calendar. Know what is coming. Identify your first deep work block. Write your one top task for tomorrow morning on a sticky note and place it where you will see it first.",timer:3},
+      {title:"Close everything and say the phrase",time:"2 min",body:"Close all tabs. Set phone to DND. Say aloud: 'Shutdown complete.' This is not a ritual for the work — it is a ritual for your nervous system. Do it every day this week.",timer:2},
+    ],
+    journal:["How did my evening feel after running the shutdown ritual?","Did work thoughts intrude after the ritual? If so, when?","What open loops were in my brain that I captured in the brain dump?"],
+    deepQ:"If you genuinely stopped thinking about work at 6pm every day, what would you do with those hours — and what would that be worth to you over a year?"
+  },
+  {
+    week:1, day:6, title:"Boredom Training", phase:"Foundation",
+    premise:"Your capacity for deep work is limited by your capacity to tolerate boredom. Every time you reach for your phone in a moment of boredom, you reinforce a neural pathway that makes deep work harder. Today you start breaking it.",
+    lesson:`<p>Every moment of boredom you escape with your phone trains your brain to expect relief from discomfort at the speed of a screen unlock. Over months and years, this conditioning becomes so strong that even mild mental effort triggers the impulse to escape.</p>
+<p>This is why deep work feels impossible for many people — not because the task is too hard, but because the brain has been trained to flee difficulty within seconds. The deep work block requires you to sit with difficulty for <strong>sustained periods</strong>. You cannot do that if the discomfort reflex has been firing unchallenged for years.</p>
+<div class="lesson-pull" style="border-color:var(--w1)">Boredom is not empty time. It is your brain consolidating, connecting, and creating. Protect it.</div>
+<p>Today's protocol is unusual: you will deliberately experience boredom. You will sit in queues, walks, and breaks without your phone. Each time you feel the urge to reach for it and choose not to act, you weaken the reflex slightly. After a few weeks, you will notice that sustaining focus in deep work blocks becomes noticeably easier.</p>
+<div class="key-insight" style="background:var(--w1d);border:1px solid var(--w1b)"><div class="ki-label" style="color:var(--w1)">Key insight</div><div class="ki-text">The hippocampus replays and processes information during these gap moments. Your learning from today's work session actually consolidates during boredom, not during more input.</div></div>`,
+    protocol:[
+      {title:"Morning no-phone window",time:"30 min",body:"For the first 30 minutes after waking, no phone. Walk, drink water, sit quietly, read a physical book. Notice the discomfort. Do not act on it. Time it.",timer:30},
+      {title:"Three gap moments today",time:"All day",body:"Identify three moments today where you would normally reach for your phone (queue, lift, waiting, lunch). In each, keep the phone in your pocket. Observe your thoughts instead. Write one sentence about what came up in each gap.",timer:0},
+      {title:"Evening reflection",time:"5 min",body:"Note how your deep work session felt today compared to previous days. Was there any difference in focus quality? Many people notice an improvement within 24 hours of boredom training.",timer:5},
+    ],
+    journal:["What came up in my mind during the three gap moments?","How uncomfortable was the no-phone morning — on a scale of 1-10?","Did my deep work session feel any different today?"],
+    deepQ:"What thoughts, ideas, or realisations have you been suppressing by filling every quiet moment with content — and what might you be missing?"
+  },
+  {
+    week:1, day:7, title:"Week 1 Review", phase:"Foundation",
+    premise:"You have completed the foundation week. Before moving forward, you need to review what worked, what didn't, and what you will change. This weekly review is the meta-skill that makes everything else compound.",
+    lesson:`<p>Without reflection, experience does not become growth. You can run the same week 52 times and not improve if you never pause to evaluate what happened and why. The weekly review turns action into learning.</p>
+<p>Cal Newport calls this the <strong>review-and-revise cycle</strong>. The review asks: what happened? The revise asks: what should I change? Together they create an adaptive feedback loop that turns your system from a fixed protocol into a living, improving process.</p>
+<div class="lesson-pull" style="border-color:var(--w1)">The review is not about judging yourself. It is about updating your system based on evidence.</div>
+<p>Review your Week 1 journal entries now. Look for patterns: when did focus feel easy? When was it hardest? Which protocol step had the most impact? Which felt like going through motions? Your answers to these questions should shape Week 2.</p>
+<div class="key-insight" style="background:var(--w1d);border:1px solid var(--w1b)"><div class="ki-label" style="color:var(--w1)">Week 2 preview</div><div class="ki-text">Next week is Depth — we go beyond foundation habits into the structural systems that make deep work sustainable at scale. Get ready to go deeper.</div></div>`,
+    protocol:[
+      {title:"Review your journal entries (15 min)",time:"15 min",body:"Read back through your Day 1–6 journal entries. Do not edit them — just read. Notice patterns, surprises, and inconsistencies. What did you write on Day 1 that you now see differently?",timer:15},
+      {title:"Score your Week 1 (10 min)",time:"10 min",body:"Rate yourself on each of the 5 core habits from 1–10: Distraction awareness, Environment quality, Deep work time, Planning consistency, Shutdown ritual quality. Add them up. That is your Week 1 focus score.",timer:10},
+      {title:"Write your Week 2 intention (5 min)",time:"5 min",body:"Write one sentence about what you want to be different in Week 2. Not a goal — an intention. How do you want to show up differently? What one thing will you protect more fiercely next week?",timer:5},
+    ],
+    journal:["My Week 1 focus score (out of 50):", "The one habit that had the biggest impact this week:","The one thing I will change or protect more fiercely in Week 2:"],
+    deepQ:"If the version of you from seven days ago could see how you worked this week, what would surprise them most?"
+  },
+
+  // ── WEEK 2: DEPTH ──
+  {
+    week:2, day:8, title:"Multiscale Planning System", phase:"Depth",
+    premise:"You planned one day in Week 1. Now you learn to plan at three levels simultaneously — and understand why most productivity systems fail by operating at only one level.",
+    lesson:`<p>Most planning systems fail because they operate at only one level — usually the to-do list, which is daily at best. A to-do list tells you what to do today. It does not tell you whether today's work serves this week's goals, or whether this week's goals move you toward this quarter's objectives.</p>
+<p><strong>Multiscale planning</strong> connects three timeframes: seasonal (90 days), weekly (the next 7 days), and daily (the next 8 hours). Each level informs the level below it. Your daily plan should be a direct expression of your weekly priorities, which should directly serve your seasonal goal.</p>
+<div class="lesson-pull" style="border-color:var(--w2)">A to-do list is a symptom of not having a system. A time-blocked schedule is a system.</div>
+<p>The weekly planning session, run every Sunday for 30 minutes, is the keystone ritual of this system. In it you: review your seasonal goal, assess this week's available hours, block your deep work sessions first, then arrange everything else around them.</p>
+<div class="key-insight" style="background:var(--w2d);border:1px solid var(--w2b)"><div class="ki-label" style="color:var(--w2)">Key insight</div><div class="ki-text">If something is not in your calendar, it does not exist. Deep work blocks that are not calendared are hopes. Deep work blocks that are calendared are appointments you will keep.</div></div>`,
+    protocol:[
+      {title:"Write your 90-day goal",time:"10 min",body:"If you wrote it in Day 4, refine it now. One sentence. Specific and measurable. Not 'get better at my job' — 'complete the first draft of the product proposal.' Post it where you will see it daily.",timer:10},
+      {title:"This week's architecture",time:"20 min",body:"Open your calendar for this week. Block three deep work sessions right now. Label them with the specific output you will produce in each — not just 'deep work' but 'write section 2 of proposal.' Give each block a job.",timer:20},
+      {title:"Daily time block",time:"10 min",body:"Time-block today on paper. Every hour has a specific task. Include: deep work, shallow work window, email/messages, lunch, and shutdown time. When the plan breaks, re-plan the rest of the day on the same piece of paper.",timer:10},
+    ],
+    journal:["My refined 90-day goal:", "My three deep work blocks this week and their specific outputs:","What is the biggest planning obstacle I keep running into?"],
+    deepQ:"Most people spend more time planning their holidays than planning their years. What would change if you gave your weekly planning session the same care you give an important meeting?"
+  },
+  {
+    week:2, day:9, title:"Boredom as a Practice", phase:"Depth",
+    premise:"Yesterday you tried boredom training once. Today you understand the neuroscience behind it and build it as a deliberate daily practice — not a one-off experiment.",
+    lesson:`<p>The default mode network (DMN) is a set of brain regions that activates when you are not focused on the outside world. When your mind wanders, when you daydream, when you sit quietly — the DMN is active. This is not idle time. The DMN is responsible for <strong>autobiographical memory consolidation, future planning, creative insight, and empathy</strong>.</p>
+<p>Constant smartphone use suppresses DMN activity. When you fill every quiet moment with content — social feeds, podcasts, videos — you deny your brain the recovery and creative processing time it needs. The result is not just worse deep work. It is worse thinking overall.</p>
+<div class="lesson-pull" style="border-color:var(--w2)">The most creative professionals in the world have something in common: they protect their unstructured thinking time ferociously.</div>
+<p>Today you build solitude into your schedule as a non-negotiable. Not meditation (that is a separate practice) — simply time with no external input. Walking without headphones. Sitting without a phone. Waiting without scrolling. Twenty minutes per day of this is transformative within two weeks.</p>
+<div class="key-insight" style="background:var(--w2d);border:1px solid var(--w2b)"><div class="ki-label" style="color:var(--w2)">Key insight</div><div class="ki-text">Schedule your solitude. "I will take a 20-minute walk without headphones after lunch." If it is not scheduled, the phone fills the gap automatically.</div></div>`,
+    protocol:[
+      {title:"20-minute solitude walk",time:"20 min",body:"Take a walk without headphones, without your phone in your hand. If you must bring your phone, put it in your pocket and do not touch it. Notice what your mind does when it has nothing to consume.",timer:20},
+      {title:"Deep work block (with boredom monitoring)",time:"90 min",body:"During your deep work block today, notice the quality of your focus compared to last week. Many people report that one day of boredom training produces a noticeable shift in focus depth. Run the session and note your experience.",timer:90},
+      {title:"Reflection",time:"5 min",body:"Write what thoughts arose during your solitude walk. Were there ideas, insights, memories, or creative connections? These are the outputs of default mode network activity — they only happen in the gaps.",timer:5},
+    ],
+    journal:["What thoughts or ideas arose during the solitude walk?","How did my deep work quality compare to last week?","What is my current relationship with boredom — do I fear it, tolerate it, or welcome it?"],
+    deepQ:"What might you be thinking, creating, or understanding if you gave your default mode network 20 uninterrupted minutes every day for the next month?"
+  },
+  {
+    week:2, day:10, title:"Active Recall System", phase:"Depth",
+    premise:"Everything you learn in this programme — and everywhere else — is only as valuable as what you retain. Today you install the most powerful memory and retention system in cognitive science.",
+    lesson:`<p>Highlighting text is one of the most popular study techniques. It is also one of the least effective. A landmark 2013 review in Psychological Science in the Public Interest evaluated ten common learning techniques and found highlighting and re-reading ranked among the lowest for actual retention.</p>
+<p>Active recall ranked among the highest. Active recall is the practice of testing yourself on material without looking at it — attempting to reconstruct information from memory rather than recognising it when you see it. The process of failing to remember, and then checking, creates what researchers call <strong>desirable difficulty</strong> — a state that triggers deeper memory encoding.</p>
+<div class="lesson-pull" style="border-color:var(--w2)">The struggle to retrieve is the learning. The discomfort is the mechanism, not the obstacle.</div>
+<p>From today, after every deep work session that involves learning, you will close your notes and write everything you remember — in your own words, from scratch. You will check what you missed. Over time this creates what feels like a near-photographic recall of material that matters to you.</p>
+<div class="key-insight" style="background:var(--w2d);border:1px solid var(--w2b)"><div class="ki-label" style="color:var(--w2)">Key insight</div><div class="ki-text">The first recall attempt will feel painfully incomplete. That is correct. The pain of not remembering is the signal that deep encoding is happening. It gets significantly easier after 3 attempts.</div></div>`,
+    protocol:[
+      {title:"Learn something in your deep work block",time:"60 min",body:"During your focus session today, learn something: read a chapter, review notes from a meeting, study a skill. Do not highlight. Take minimal notes. Focus on understanding.",timer:60},
+      {title:"Active recall attempt",time:"15 min",body:"Close everything. Set a 15-minute timer. Write everything you remember from the session — concepts, ideas, facts, arguments — in your own words. Do not look at your notes. Write until you run out of material.",timer:15},
+      {title:"Check and fill gaps",time:"10 min",body:"Open your notes. Compare with your recall attempt. What did you miss? Add it in a different colour. The gaps in your recall are your learning targets — they are what you need to review next time.",timer:10},
+    ],
+    journal:["What percentage of the material did I successfully recall on my first attempt?","What was hardest to remember — and why might that be?","How will I use active recall differently going forward?"],
+    deepQ:"If you spent the same amount of time doing active recall as you currently spend re-reading and highlighting, how would your knowledge and retention be different in six months?"
+  },
+  {
+    week:2, day:11, title:"Pull-Based Task Management", phase:"Depth",
+    premise:"Most professionals are drowning in tasks they accepted reactively. Pull-based task management is the system that puts you back in control of your own attention — choosing what to work on rather than responding to what arrives.",
+    lesson:`<p>The default mode of modern knowledge work is what Cal Newport calls the <strong>hyperactive hive mind</strong> — a workflow where tasks arrive via messages and the expected response is immediate action. Email arrives, you reply. Slack message comes in, you respond. A request lands, you agree to it.</p>
+<p>This is reactive task management. Someone else's priorities become your work. Your most cognitively valuable hours are consumed by other people's urgent requests. The work that only you can do — the deep, strategic, creative work — never gets scheduled because you are perpetually responding.</p>
+<div class="lesson-pull" style="border-color:var(--w2)">Push-based work makes you a node in someone else's network. Pull-based work makes you the architect of your own output.</div>
+<p>Pull-based management works differently: you maintain a prioritised queue of work. You have no more than three active tasks at any time. New work enters the queue and waits. You only pull a new task when an active one is complete. This creates intentionality, reduces context-switching, and ensures your highest-priority work gets your highest-quality attention.</p>
+<div class="key-insight" style="background:var(--w2d);border:1px solid var(--w2b)"><div class="ki-label" style="color:var(--w2)">Key insight</div><div class="ki-text">Every task you accept without scheduling it is a lie you tell yourself. Either put it in the queue with a real priority or decline it. There is no middle option that does not cost you.</div></div>`,
+    protocol:[
+      {title:"Brain dump your task list",time:"10 min",body:"Write every task, project, commitment, and obligation you are currently holding. Personal, professional, everything. Do not organise yet — just get it all out of your head and onto paper.",timer:10},
+      {title:"Build your queue",time:"15 min",body:"Take your list and divide it into: Active (max 3 tasks you are working on now), Queue (everything else, prioritised), and Someday/Maybe (things you might do but have no commitment to). Archive or delete anything that does not fit these three.",timer:15},
+      {title:"Protect your active slots",time:"5 min",body:"Look at your three active tasks. For each one, identify: what is the next physical action? When is it blocked in your calendar? A task with no next action and no calendar time is not an active task — it is anxiety with a label.",timer:5},
+    ],
+    journal:["How many tasks were on my brain dump list?","What is currently occupying my active slots — and do all three deserve to be there?","What task have I been carrying for more than a week without making progress on?"],
+    deepQ:"If you could only work on three things for the next 30 days, and everything else would be handled by someone else or not at all, which three would you choose — and what does that tell you about how you are currently spending your time?"
+  },
+  {
+    week:2, day:12, title:"Solitude by Design", phase:"Depth",
+    premise:"Solitude is not a luxury. It is a cognitive requirement. Today you understand exactly why, and build the structures that protect it permanently — not just on good days.",
+    lesson:`<p>In his book Lead Yourself First, Michael Erwin documents how the most effective military leaders, entrepreneurs, and executives in history shared one unusual practice: they protected extended periods of solitude for thinking. Not reflection journaling (though that helps). Not meditation. Simply <strong>time alone with their own thoughts, with no external input competing for attention</strong>.</p>
+<p>Newport calls the absence of this "solitude deprivation" — a state that leads to anxiety, reduced creativity, impaired decision-making, and the inability to sustain attention. The irony is that the technologies designed to keep us connected are the same ones that produce solitude deprivation at scale.</p>
+<div class="lesson-pull" style="border-color:var(--w2)">Solitude is not the absence of connection. It is the presence of yourself.</div>
+<p>The goal today is to make solitude structural, not aspirational. You do not find solitude. You schedule it, protect it, and make it as non-negotiable as your deep work blocks.</p>
+<div class="key-insight" style="background:var(--w2d);border:1px solid var(--w2b)"><div class="ki-label" style="color:var(--w2)">Key insight</div><div class="ki-text">Even 20 minutes of genuine solitude per day produces measurable improvements in focus quality, creativity, and emotional regulation within two weeks.</div></div>`,
+    protocol:[
+      {title:"Identify your solitude windows",time:"10 min",body:"Look at your week and identify three times when you currently fill silence with media: morning commute, lunch walk, evening wind-down, pre-sleep scrolling. Choose one to convert to solitude permanently starting today.",timer:10},
+      {title:"Solitude session",time:"20 min",body:"Take your 20-minute solitude session — no phone, no headphones, no input. Walk, sit, or do something with your hands (wash dishes, fold laundry). Notice the quality of your thoughts after the first 5 minutes of discomfort pass.",timer:20},
+      {title:"Record your insights",time:"5 min",body:"Write down any insights, ideas, or realisations that arose during your solitude. These are outputs of your default mode network — they have real value for your work and life. Treat them as such.",timer:5},
+    ],
+    journal:["What arose in my mind during today's solitude session?","Which media consumption window will I permanently convert to solitude?","How does solitude feel compared to a week ago — is it getting easier?"],
+    deepQ:"What would you think about if you had an hour alone with no input — and when was the last time you found out?"
+  },
+  {
+    week:2, day:13, title:"Digital Minimalism Audit", phase:"Depth",
+    premise:"Week 1 you made surface changes to your digital environment. Now you go deeper — auditing every technology in your life against one question: does this serve my values, or does it consume them?",
+    lesson:`<p>Digital minimalism, as Newport defines it, is not anti-technology. It is a philosophy of intentional use: <strong>you adopt technology only when it serves something you deeply value, and you use it in its most value-aligned form</strong>.</p>
+<p>The problem with most people's technology use is not the apps themselves — it is the uncritical accumulation of apps over time. Each one seemed reasonable when adopted. Together they constitute a system that fragments attention, manufactures anxiety, and consumes hours that could be spent on the work and relationships that actually matter.</p>
+<div class="lesson-pull" style="border-color:var(--w2)">Every app you keep sends your brain a signal about what matters. Audit that signal honestly.</div>
+<p>Today's audit is not about willpower — it is about alignment. For each major technology in your life, ask: what is the concrete benefit I get from this? What is the real cost in attention and time? Is there a better way to get the benefit without the cost? Often there is.</p>
+<div class="key-insight" style="background:var(--w2d);border:1px solid var(--w2b)"><div class="ki-label" style="color:var(--w2)">Key insight</div><div class="ki-text">You do not have to quit social media. You have to decide exactly how, when, and why you use it — then use it only that way.</div></div>`,
+    protocol:[
+      {title:"Complete technology inventory",time:"15 min",body:"List every app on your phone and every service you use regularly. For each one, write: (1) what value does it provide, (2) what is the time and attention cost, (3) could I get the value with less cost? Be honest.",timer:15},
+      {title:"Make three decisions",time:"10 min",body:"Based on your inventory, identify: one app to delete entirely, one app to move off your home screen and use only intentionally, and one usage rule to implement (e.g. 'social media only on desktop, never on phone').",timer:10},
+      {title:"Implement immediately",time:"10 min",body:"Do not schedule these changes — make them now. Delete the app. Move it. Write the usage rule on a physical note card and put it near your phone. Friction matters. The more you distance the behaviour from impulse, the less power it has.",timer:10},
+    ],
+    journal:["What three changes did I make to my technology environment today?","What was the hardest app to let go of — and why?","How does my technology use currently align with my stated values?"],
+    deepQ:"If your phone's screen time report was shown to a mentor or role model you respect, what would they say about how you are spending your attention?"
+  },
+  {
+    week:2, day:14, title:"Week 2 Review", phase:"Depth",
+    premise:"Seven more days of evidence. Review, score, and recalibrate before the final and most powerful week of the programme.",
+    lesson:`<p>You are now two-thirds of the way through the 21-day programme. Week 1 built the foundation. Week 2 deepened it with systems and science. Week 3 will make it permanent — shifting from habits you practice to an identity you inhabit.</p>
+<p>Before moving to Week 3, it is essential to look at what the evidence from your journal shows. Not what you intended to do. What you actually did. The gap between intention and action is where the most important learning lives.</p>
+<div class="lesson-pull" style="border-color:var(--w2)">The purpose of the review is not to judge your performance. It is to understand your patterns well enough to predict your future.</div>
+<p>The single most valuable thing you can do in this review is identify the one habit from Week 2 that produced the most tangible change in your work quality. Double down on that in Week 3. The system compounds around its strongest points.</p>
+<div class="key-insight" style="background:var(--w2d);border:1px solid var(--w2b)"><div class="ki-label" style="color:var(--w2)">Week 3 preview</div><div class="ki-text">Mastery is about identity, not habit. Week 3 asks the question: what kind of person do you need to become for this to be permanent? That question changes everything.</div></div>`,
+    protocol:[
+      {title:"Review Week 2 journal entries",time:"15 min",body:"Read back through Days 8–13. What patterns do you notice? Where did you grow? Where did you resist? Where did you surprise yourself? Write three observations — things you notice about yourself that you did not notice before.",timer:15},
+      {title:"Score Week 2",time:"10 min",body:"Rate yourself 1–10 on: Multiscale planning, Active recall practice, Pull-based task management, Solitude quality, Digital minimalism. Total score out of 50. How does it compare to your Week 1 score?",timer:10},
+      {title:"Write your Week 3 declaration",time:"5 min",body:"Week 3 is about identity. Write: 'I am a person who...' and complete it three times. Not 'I want to be' — 'I am.' This is not affirmation therapy — it is a deliberate act of cognitive reframing that makes new behaviour feel congruent.",timer:5},
+    ],
+    journal:["My Week 2 focus score (out of 50):", "The habit that had the most impact this week:", "My Week 3 'I am...' declarations:"],
+    deepQ:"Looking back at your Week 1 and Week 2 journal entries as if you were reading about a different person — what would you tell that person that you now know?"
+  },
+
+  // ── WEEK 3: MASTERY ──
+  {
+    week:3, day:15, title:"Identity-Level Habits", phase:"Mastery",
+    premise:"Habits built on outcome goals ('I want to focus more') break under pressure. Habits built on identity ('I am a deep worker') are self-reinforcing. Today you make the shift from doing deep work to being a deep worker.",
+    lesson:`<p>James Clear's central insight in Atomic Habits is that lasting behavioural change flows from identity change. When you want to become a non-smoker, the most powerful moment is when you stop saying 'I am trying to quit smoking' and start saying 'I don't smoke.' The behaviour follows the identity.</p>
+<p>The same principle applies to deep work. As long as you think of focus as something you are trying to do more of, it remains effortful and temporary. The moment you think of yourself as someone who does deep work — as part of who you are — the behaviour becomes self-reinforcing. <strong>Every deep work session is a vote for your identity. Every distracted morning is a vote against it.</strong></p>
+<div class="lesson-pull" style="border-color:var(--w3)">You do not rise to the level of your goals. You fall to the level of your identity.</div>
+<p>Identity-based habits work because of cognitive consistency — humans have a deep drive to behave in ways that are consistent with their self-concept. Once you genuinely identify as a deep worker, distracted behaviour begins to feel wrong, incongruent, uncomfortable. You maintain the habit not for results but for self-coherence.</p>
+<div class="key-insight" style="background:var(--w3d);border:1px solid var(--w3b)"><div class="ki-label" style="color:var(--w3)">Key insight</div><div class="ki-text">Every time you complete a deep work session, say to yourself: "This is who I am." Not "good job." Not "I hope I keep this up." Simply: this is who I am. It takes ten seconds. It changes everything over time.</div></div>`,
+    protocol:[
+      {title:"Identity statement",time:"10 min",body:"Write: 'I am a person who...' and fill in the blank with your deep work identity. Be specific. Not 'I am focused' — 'I am someone who protects my morning hours for deep work and does not check email before 11am.' Put this somewhere visible.",timer:10},
+      {title:"Deep work session with identity affirmation",time:"90 min",body:"Run your deep work session. At the start, say your identity statement aloud. After the session, whether it went perfectly or not, say: 'This is who I am.' The imperfect sessions are the most important ones for identity reinforcement.",timer:90},
+      {title:"Identity audit",time:"10 min",body:"Look at your current behaviours and ask: which ones are consistent with being a deep worker, and which ones are in conflict? You do not need to fix the conflicts today — just see them clearly. Clarity precedes change.",timer:10},
+    ],
+    journal:["My deep worker identity statement:", "How did it feel to claim this identity — comfortable, uncomfortable, or somewhere between?","Which of my current habits is most in conflict with this identity?"],
+    deepQ:"If you woke up tomorrow already being the person you want to become — not trying to become them, but already being them — what would be the first thing you would do differently?"
+  },
+  {
+    week:3, day:16, title:"Your Deep Work Philosophy", phase:"Mastery",
+    premise:"Tactics without philosophy erode under pressure. Today you articulate your personal deep work philosophy — the set of beliefs and values that will sustain your practice when the protocols feel hard or the results are slow.",
+    lesson:`<p>The most resilient high performers share one characteristic: they have a clear, articulated philosophy that explains why they work the way they do. Not just a set of habits — a belief system that makes the habits meaningful.</p>
+<p>Your deep work philosophy answers questions like: Why does sustained focus matter to me personally? What kind of work do I want to produce over my career? What kind of life does my current work style support, and is that the life I actually want? These are not productivity questions — they are questions about what your attention is for.</p>
+<div class="lesson-pull" style="border-color:var(--w3)">A philosophy is not a mission statement. It is a set of beliefs you would defend in an argument and act on under pressure.</div>
+<p>The reason philosophy matters is that habits created without it are brittle. When life gets busy, when results are slow, when the protocol feels burdensome — the person with a philosophy keeps going because they understand why. The person without one reverts to defaults.</p>
+<div class="key-insight" style="background:var(--w3d);border:1px solid var(--w3b)"><div class="ki-label" style="color:var(--w3)">Key insight</div><div class="ki-text">Your philosophy does not have to be grand or inspirational. It simply has to be true — something you genuinely believe about why your attention matters and what you want to do with it.</div></div>`,
+    protocol:[
+      {title:"Answer the four philosophy questions",time:"20 min",body:"Write answers to: (1) What kind of work do I most want to produce in my career? (2) What does sustained, distraction-free focus make possible that nothing else does? (3) What am I trading my attention for right now, and is that trade worth it? (4) What would I regret not having built in ten years?",timer:20},
+      {title:"Write your philosophy statement",time:"15 min",body:"From your four answers, distil a philosophy statement in 3–5 sentences. It should answer: why does deep work matter to me, and what am I using it to build? This is not a goal — it is a statement of values and belief.",timer:15},
+      {title:"Test it",time:"5 min",body:"Read your philosophy statement aloud. Does it feel true? Would you act on it under pressure? If not, revise. The test of a real philosophy is whether it changes your behaviour on hard days, not just on good ones.",timer:5},
+    ],
+    journal:["My deep work philosophy (3-5 sentences):", "The part of this philosophy I believe most strongly:", "The part I am still working to genuinely believe:"],
+    deepQ:"In ten years, when you look back at how you spent your working hours during this period of your life, what will you be proud of — and what will you wish you had done differently?"
+  },
+  {
+    week:3, day:17, title:"Peak Performance Windows", phase:"Mastery",
+    premise:"Not all hours are equal. Your cognitive performance follows a biological rhythm — and working against it is one of the most common and most costly mistakes in knowledge work.",
+    lesson:`<p>Daniel Pink, in When: The Scientific Secrets of Perfect Timing, synthesises decades of research on circadian rhythms and cognitive performance. The finding is consistent: most people have a peak cognitive window in the late morning (roughly 9am–12pm), a trough in the early afternoon (1pm–3pm), and a recovery period in the late afternoon.</p>
+<p>During your peak, analytical and executive function are highest. This is the time for deep work — complex writing, difficult problem-solving, high-stakes decisions. During your trough, these functions decline significantly. This is the time for administrative tasks, routine emails, and meetings that don't require sharp thinking. During recovery, creative and insight-based thinking often peaks.</p>
+<div class="lesson-pull" style="border-color:var(--w3)">Doing deep work during your trough is not discipline. It is waste. Your biology is not negotiable.</div>
+<p>The practical implication is radical for most people: never schedule a meeting in your peak window unless it is genuinely the most important thing you could do in those hours. Your peak cognitive hours are your scarcest resource. Protect them like a surgeon protects their operating room.</p>
+<div class="key-insight" style="background:var(--w3d);border:1px solid var(--w3b)"><div class="ki-label" style="color:var(--w3)">Key insight</div><div class="ki-text">You may be a night owl rather than a morning person — your peak window shifts accordingly. The principle is the same: identify your biological peak and protect it exclusively for deep work.</div></div>`,
+    protocol:[
+      {title:"Track your energy today",time:"All day",body:"Every two hours today, rate your cognitive energy and focus quality from 1–10. Write the time and rating. By evening you will have a rough map of your personal cognitive rhythm.",timer:0},
+      {title:"Redesign your schedule",time:"15 min",body:"Based on your energy map, redesign your ideal weekly schedule: deep work in peak hours, meetings and admin in trough hours, creative work in recovery hours. This is your target architecture — move toward it over the next two weeks.",timer:15},
+      {title:"Identify your largest blocker",time:"10 min",body:"What is the single biggest obstacle to protecting your peak hours for deep work? Is it meetings? Other people's schedules? Your own habits? Write the obstacle and one specific action you will take to reduce it.",timer:10},
+    ],
+    journal:["My peak cognitive hours appear to be:", "My trough hours (hardest to concentrate):", "The one change that would most protect my peak hours:"],
+    deepQ:"If you rearranged your schedule so that your three most cognitively demanding tasks happened every day during your biological peak — what would become possible that currently feels impossible?"
+  },
+  {
+    week:3, day:18, title:"Slow Productivity", phase:"Mastery",
+    premise:"The final trap of high-performance knowledge work is the one nobody talks about: doing more is not the same as doing better. Today you learn why sustainable output requires deliberately doing less — and more slowly.",
+    lesson:`<p>Newport's most recent book, Slow Productivity, challenges the assumption that productivity means maximising output per unit of time. This assumption, when applied to knowledge work, produces burnout, shallow thinking, and mediocre work that accumulates in volume but not significance.</p>
+<p>Slow productivity proposes a different framework: <strong>do fewer things, work at a natural pace, and obsess over quality</strong>. This is not laziness. It is a recognition that the most valuable knowledge work — the work that produces breakthroughs, masterworks, and lasting impact — requires the kind of sustained, deep engagement that is incompatible with a full inbox and a calendar of back-to-back meetings.</p>
+<div class="lesson-pull" style="border-color:var(--w3)">The goal is not to do more. The goal is to do less, and make it matter.</div>
+<p>The practical application starts with ruthless project limitation: how many significant projects are you working on simultaneously? Most high-performers work best with one to three major projects at any time. More than that fragments attention in ways that reduce the quality of everything.</p>
+<div class="key-insight" style="background:var(--w3d);border:1px solid var(--w3b)"><div class="ki-label" style="color:var(--w3)">Key insight</div><div class="ki-text">Your most important output this year probably came from your most focused project. Not from your busiest period. The correlation between busyness and output quality in knowledge work is often negative.</div></div>`,
+    protocol:[
+      {title:"Count your active projects",time:"10 min",body:"List every project you are currently working on. Not tasks — projects (things that will take multiple sessions to complete). How many are there? For each one, ask: is this genuinely a priority, or is it occupying space without deserving it?",timer:10},
+      {title:"Project triage",time:"15 min",body:"Identify your top 1–3 projects by genuine importance to your values and goals. For everything else, make a decision: (a) schedule it in a future time block, (b) delegate it, (c) delete it. Give each inactive project a home that is not your active attention.",timer:15},
+      {title:"Define quality for your top project",time:"10 min",body:"For your most important current project, write: what does excellent look like? Not 'done' — excellent. What standard of work would make you genuinely proud? Work that meets a defined standard of excellence requires different conditions than work that simply gets done.",timer:10},
+    ],
+    journal:["How many active projects am I currently running?","What two or three would I choose if I could only keep those?","What does 'excellent' look like for my most important current project?"],
+    deepQ:"If you spent the next 90 days working deeply on just one thing, with all other obligations minimised, what would you choose — and what would that produce?"
+  },
+  {
+    week:3, day:19, title:"Building Your Second Brain", phase:"Mastery",
+    premise:"Your brain is for having ideas, not storing them. Today you design a personal capture system — a 'second brain' — that offloads storage so your working memory stays available for deep thinking.",
+    lesson:`<p>Tiago Forte, in Building a Second Brain, argues that knowledge workers are drowning in information they consume but never use. Insights from books, meetings, research, and experience accumulate and then evaporate — because there is no system to capture, organise, and retrieve them when they matter.</p>
+<p>The solution is a personal capture and retrieval system — not a complex database, but a simple, consistent set of tools that follow one rule: <strong>capture everything that might be useful, organise it by project rather than by source, and retrieve it when you need it</strong>.</p>
+<div class="lesson-pull" style="border-color:var(--w3)">The goal of capture is not to remember everything. It is to ensure your brain never has to hold anything it does not need right now.</div>
+<p>For deep work specifically, the second brain eliminates the open loops that fragment attention. When you have a system for capturing everything, you can close the loop on ideas, tasks, and questions immediately — and return your full attention to the work in front of you. Your working memory stays clear. Your deep work goes deeper.</p>
+<div class="key-insight" style="background:var(--w3d);border:1px solid var(--w3b)"><div class="ki-label" style="color:var(--w3)">Key insight</div><div class="ki-text">Start simple. One capture tool (phone notes, paper notebook). One weekly review to process what you captured. One organised folder per active project. This is enough for most people.</div></div>`,
+    protocol:[
+      {title:"Capture audit",time:"10 min",body:"How do you currently capture ideas, tasks, and information? Are you using your brain as your storage system? Write every tool and system you currently use. Identify the biggest leaks — where does information enter your mind and then disappear?",timer:10},
+      {title:"Design your capture system",time:"20 min",body:"Choose: one tool for capturing ideas and tasks immediately (phone notes or paper), one tool for organising by project (Notion, folders, or physical notebooks), one weekly review ritual for processing captures. Write it down as a simple three-line system.",timer:20},
+      {title:"First capture pass",time:"15 min",body:"Using your new system, do a brain dump of every idea, task, insight, or half-formed thought currently occupying mental space. Capture them all. Organise them by project. Notice how different you feel with this material externalised.",timer:15},
+    ],
+    journal:["My three-line capture system:", "What was in my brain that I had been holding for too long?","How does my working memory feel after the capture pass?"],
+    deepQ:"What ideas, insights, or creative impulses have you had in the past year that you did not act on, not because they weren't good, but because you did not have a system to hold them until you could?"
+  },
+  {
+    week:3, day:20, title:"Your 90-Day Roadmap", phase:"Mastery",
+    premise:"The programme ends tomorrow. Today you build the plan that carries everything forward — a clear 90-day roadmap that takes the habits, systems, and identity from these 21 days and makes them permanent.",
+    lesson:`<p>The greatest risk after any intensive learning programme is the three-week reversion: you finish the programme with genuine momentum, return to normal life, and within three weeks most of the new habits have eroded under the pressure of old patterns and environments.</p>
+<p>The antidote is not willpower — it is design. A 90-day roadmap specifies exactly what the next three months look like: what you will work on, when deep work happens each week, which habits are non-negotiable, and which metrics will tell you if you are on track. This is not a vision board. <strong>It is an operational plan.</strong></p>
+<div class="lesson-pull" style="border-color:var(--w3)">The 21-day programme installs the habits. The 90-day roadmap is what turns habits into identity.</div>
+<p>The roadmap has three levels: the anchor project (the one most important output for the next 90 days), the weekly architecture (the recurring blocks that protect deep work in the calendar), and the non-negotiables (the three habits from this programme that are now permanent, regardless of what else changes).</p>
+<div class="key-insight" style="background:var(--w3d);border:1px solid var(--w3b)"><div class="ki-label" style="color:var(--w3)">Key insight</div><div class="ki-text">Review this roadmap every Sunday for 90 days. Thirty seconds is enough — just look at it. Visibility is accountability. The moment you stop seeing it, you start drifting from it.</div></div>`,
+    protocol:[
+      {title:"Define your 90-day anchor project",time:"10 min",body:"What is the one most important professional outcome you want to achieve in the next 90 days? Write it in one specific, measurable sentence. What does it look like to have completed it on day 90? What is the minimum weekly input required?",timer:10},
+      {title:"Design your weekly architecture",time:"15 min",body:"Write your ideal week: which days and times are deep work blocks (at least 3 per week, 90 minutes each), which time is for shallow work and admin, when is the weekly planning session, what is your shutdown time each day. This is your template for the next 90 days.",timer:15},
+      {title:"Name your three non-negotiables",time:"5 min",body:"From the 21 days, identify the three habits that had the most impact and that you are committed to maintaining permanently — not when convenient, but always. Write them as rules: 'I always...' not 'I try to...' These are your identity anchors.",timer:5},
+    ],
+    journal:["My 90-day anchor project:", "My ideal weekly architecture (deep work days/times):", "My three non-negotiable habits:"],
+    deepQ:"What will the version of you that completed this 90-day roadmap be capable of that you cannot quite imagine yet?"
+  },
+  {
+    week:3, day:21, title:"Day 21 — Graduation", phase:"Mastery",
+    premise:"Twenty-one days ago you were fully distracted. Today you finish. This is not the end of the practice — it is the beginning of the person you have been building.",
+    lesson:`<p>You have completed 21 days of deliberate practice in deep work. You have run distraction audits, designed your environment, built your first real deep work blocks, installed a shutdown ritual, practiced boredom tolerance, learned active recall, restructured your task management, and written a personal philosophy and 90-day roadmap.</p>
+<p>More importantly, you have changed your self-concept. The person who started Day 1 was trying to become more focused. The person who completes Day 21 is someone who does deep work — someone for whom sustained concentration is part of their identity, not an aspiration.</p>
+<div class="lesson-pull" style="border-color:var(--w3)">You do not graduate from deep work. You graduate into it.</div>
+<p>The 90-day roadmap you built yesterday is what comes next. One anchor project. Protected weekly architecture. Three non-negotiables. A Sunday planning session. A shutdown ritual. And the knowledge — now embodied, not theoretical — that your most valuable output comes from your most focused hours.</p>
+<div class="key-insight" style="background:var(--w3d);border:1px solid var(--w3b)"><div class="ki-label" style="color:var(--w3)">What comes next</div><div class="ki-text">The Mind Architect programme takes everything from these 21 days and builds it into a full life system — personal audit, Notion workspace, 90-day coaching, and a community of people doing the same work. You are ready for it.</div></div>`,
+    protocol:[
+      {title:"Final deep work session",time:"90 min",body:"Run one final, fully intentional 90-minute deep work session. Your best one. Use everything you have learned. Before you start, read your identity statement and your deep work philosophy. After you finish, close with your shutdown ritual.",timer:90},
+      {title:"Letter to your future self",time:"15 min",body:"Write a letter to yourself to read in 90 days. Write: what you were like on Day 1, what changed in 21 days, what you are committed to going forward, and what you hope the 90-day version of you has built. Be honest. Be specific.",timer:15},
+      {title:"Complete your graduation",time:"5 min",body:"Read back your Week 1, Day 1 journal entry. Then read your Week 3, Day 21 entries. Notice the difference. That difference is real. Click Complete Day below to receive your certificate.",timer:5},
+    ],
+    journal:["One thing I know now that I did not know 21 days ago:", "The most important habit I am taking forward:", "What I will build in the next 90 days:"],
+    deepQ:"What would you tell someone starting Day 1 of this programme — the thing you wish someone had told you before you began?"
+  },
+];
+
+/* ════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════ */
+let currentDay = null;
+let timerIntervals = {};
+let timerStates = {};
+let journalData = load('dw21_journal', {});
+
+/* ════════════════════════════════════════════════════
+   DASHBOARD
+════════════════════════════════════════════════════ */
+function getCompletedCount() { return Object.values(progress).filter(p => p.completed).length; }
+function isUnlocked(dayNum) {
+  if (!startDate) return dayNum === 1;
+  const start = new Date(startDate);
+  const now = new Date();
+  const daysSinceStart = Math.floor((now - start) / 86400000);
+  return dayNum <= daysSinceStart + 1;
+}
+function isDayCompleted(dayNum) { return progress[dayNum] && progress[dayNum].completed; }
+function getCurrentDay() {
+  for (let i = 1; i <= 21; i++) { if (!isDayCompleted(i) && isUnlocked(i)) return i; }
+  return null;
+}
+
+function showDash() {
+  showScreen('dash');
+  renderDash();
+}
+
+function renderDash() {
+  if (!startDate) { startDate = new Date().toISOString(); save('dw21_start', startDate); }
+  const done = getCompletedCount();
+  const pct = Math.round((done / 21) * 100);
+  const wColor = done < 7 ? '#e8c547' : done < 14 ? '#47b8e8' : '#47e8a0';
+
+  document.getElementById('op-fill').style.width = pct + '%';
+  document.getElementById('op-fill').style.background = wColor;
+  document.getElementById('op-val-text').textContent = `${done} of 21 days`;
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-left').textContent = 21 - done;
+  document.getElementById('nav-progress').textContent = `${done} / 21`;
+
+  // Streak calc
+  let streak = 0;
+  for (let i = done; i >= 1; i--) {
+    if (isDayCompleted(i)) streak++; else break;
+  }
+  document.getElementById('stat-streak').textContent = streak;
+
+  if (done === 21) {
+    document.getElementById('dash-sub-text').textContent = 'Programme complete. Your certificate awaits.';
+  }
+
+  const weeks = [
+    { num:1, label:'Week 1', theme:'Foundation', days:DAYS.filter(d=>d.week===1), color:'var(--w1)', cbg:'var(--w1d)', cb2:'var(--w1b)' },
+    { num:2, label:'Week 2', theme:'Depth',       days:DAYS.filter(d=>d.week===2), color:'var(--w2)', cbg:'var(--w2d)', cb2:'var(--w2b)' },
+    { num:3, label:'Week 3', theme:'Mastery',     days:DAYS.filter(d=>d.week===3), color:'var(--w3)', cbg:'var(--w3d)', cb2:'var(--w3b)' },
+  ];
+
+  const wrap = document.getElementById('week-sections');
+  wrap.innerHTML = '';
+  weeks.forEach(w => {
+    const wDone = w.days.filter(d => isDayCompleted(d.day)).length;
+    const wUnlocked = w.days.filter(d => isUnlocked(d.day)).length;
+    const sec = document.createElement('div');
+    sec.className = 'week-section slide-up';
+    let html = `<div class="ws-header">
+      <div class="ws-badge" style="background:${w.cbg};color:${w.color};border:1px solid ${w.cb2};">${w.label} · ${wDone}/7</div>
+      <div><div class="ws-title">${w.theme}</div><div class="ws-sub">${w.days[0].day}–${w.days[6].day}</div></div>
+    </div><div class="day-grid">`;
+
+    w.days.forEach(d => {
+      const locked = !isUnlocked(d.day);
+      const completed = isDayCompleted(d.day);
+      const isCurrent = !completed && !locked && d.day === (getCurrentDay() || -1);
+      const dotColor = completed ? 'var(--w3)' : locked ? 'var(--s3)' : w.color;
+      const borderStyle = isCurrent ? `border-color:${w.color};` : '';
+      let badge = '';
+      if (d.day === 7 || d.day === 14) badge = `<div class="dc-badge" style="background:${w.cbg};color:${w.color};border:1px solid ${w.cb2};">Review</div>`;
+      if (d.day === 21) badge = `<div class="dc-badge" style="background:var(--w3d);color:var(--w3);border:1px solid var(--w3b);">Final</div>`;
+      html += `<div class="day-card ${locked?'locked':''} ${completed?'completed':''} ${isCurrent?'today-card':''}" 
+        style="${borderStyle}" onclick="${locked?'':'openDay('+d.day+')'}">
+        <div class="dc-num">Day ${String(d.day).padStart(2,'0')}</div>
+        <div class="dc-dot" style="background:${dotColor};${completed?'box-shadow:0 0 6px '+dotColor+';':''}"></div>
+        <div class="dc-info">
+          <div class="dc-title">${d.title}</div>
+          <div class="dc-sub">${completed ? '✓ Completed' : locked ? 'Unlocks soon' : d.phase}</div>
+        </div>
+        ${badge}
+        ${locked ? '' : `<div class="dc-arrow">${completed ? '✓' : '›'}</div>`}
+      </div>`;
+    });
+    html += '</div>';
+    sec.innerHTML = html;
+    wrap.appendChild(sec);
+  });
+
+  // Cert button if done
+  if (done === 21) {
+    const certBtn = document.createElement('button');
+    certBtn.style.cssText = 'display:block;width:100%;padding:16px;background:var(--w1);color:#1a1200;border:none;border-radius:12px;font-size:15px;font-weight:500;font-family:IBM Plex Sans,sans-serif;cursor:pointer;margin-top:16px;transition:all 0.2s;';
+    certBtn.textContent = '🏆 View your certificate →';
+    certBtn.onclick = showCertificate;
+    wrap.appendChild(certBtn);
+  }
+}
+
+/* ════════════════════════════════════════════════════
+   DAY PAGE
+════════════════════════════════════════════════════ */
+function openDay(dayNum) {
+  if (!isUnlocked(dayNum)) return;
+  currentDay = dayNum;
+  const d = DAYS[dayNum - 1];
+  const wColor = d.week===1?'var(--w1)':d.week===2?'var(--w2)':'var(--w3)';
+  const wColorHex = d.week===1?'#e8c547':d.week===2?'#47b8e8':'#47e8a0';
+  const wcbg = d.week===1?'var(--w1d)':d.week===2?'var(--w2d)':'var(--w3d)';
+
+  document.getElementById('day-nav-label').textContent = `Day ${dayNum}`;
+
+  // Hero
+  document.getElementById('day-hero').innerHTML = `
+    <div class="dh-week" style="color:${wColor}">Week ${d.week} · ${d.phase}</div>
+    <div class="dh-num" style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.12em;">DAY ${String(dayNum).padStart(2,'0')} OF 21</div>
+    <h2 class="dh-title">${d.title}</h2>
+    <div class="dh-premise" style="border-color:${wColor};">${d.premise}</div>`;
+
+  // Lesson tab
+  document.getElementById('dtab-lesson').innerHTML = `
+    <div class="lesson-body">${d.lesson}</div>`;
+
+  // Protocol tab
+  const protoChecks = (progress[dayNum] && progress[dayNum].protocolChecks) || [];
+  let protoHtml = '<div class="protocol-steps">';
+  d.protocol.forEach((p, i) => {
+    const done = protoChecks.includes(i);
+    protoHtml += `<div class="ps-item ${done?'done':''}" id="ps-${i}" onclick="toggleProtocol(${i})">
+      <div class="ps-top">
+        <div class="ps-chk"></div>
+        <div class="ps-title">${p.title}</div>
+        <div class="ps-time">${p.time}</div>
+      </div>
+      <div class="ps-body">
+        ${p.body}
+        ${p.timer > 0 ? `<div class="mini-timer" id="mt-${i}">
+          <div class="mt-display" id="mtd-${i}">${fmtMins(p.timer)}</div>
+          <button class="mt-btn mt-start" id="mtb-${i}" onclick="event.stopPropagation();toggleMiniTimer(${i},${p.timer})">Start</button>
+        </div>` : ''}
+      </div>
+    </div>`;
+  });
+  protoHtml += '</div>';
+  protoHtml += `<div style="margin-top:20px;padding:14px;background:var(--s1);border:1px solid var(--border);border-radius:10px;">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em;margin-bottom:4px;">PROTOCOL PROGRESS</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:${wColor};">${protoChecks.length} of ${d.protocol.length} steps done</div>
+  </div>`;
+  document.getElementById('dtab-protocol').innerHTML = protoHtml;
+
+  // Click to open/close protocol steps
+  d.protocol.forEach((p, i) => {
+    const el = document.getElementById(`ps-${i}`);
+    if (el) {
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('.mini-timer') || e.target.closest('.mt-btn')) return;
+        el.classList.toggle('open');
+      });
+    }
+  });
+
+  // Journal tab
+  const savedJournal = journalData[dayNum] || {};
+  let journalHtml = '<div class="journal-prompts">';
+  d.journal.forEach((q, i) => {
+    journalHtml += `<div class="jp-item">
+      <div class="jp-label">Prompt ${i+1}</div>
+      <div style="font-size:13px;font-weight:500;color:var(--ink);margin-bottom:8px;">${q}</div>
+      <textarea class="jp-input" id="jq-${i}" placeholder="Write your answer here..." rows="3">${savedJournal[i]||''}</textarea>
+    </div>`;
+  });
+  journalHtml += `<div class="jp-deep">${d.deepQ}</div>
+    <div class="jp-item">
+      <div class="jp-label">Deep question response</div>
+      <textarea class="jp-input" id="jq-deep" placeholder="Take your time with this one..." rows="5">${savedJournal['deep']||''}</textarea>
+    </div>`;
+
+  // Complete button
+  const alreadyDone = isDayCompleted(dayNum);
+  journalHtml += `<button class="complete-day-btn ${alreadyDone?'':'disabled'}" id="complete-btn"
+    style="background:${wColor};color:${d.week===1?'#1a1200':d.week===2?'#001a2a':'#001a10'};"
+    onclick="completeDay()">
+    ${alreadyDone ? '✓ Day complete — view next day' : 'Complete Day ' + dayNum + ' →'}
+  </button>
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);text-align:center;margin-top:8px;">
+    ${alreadyDone ? 'Already completed' : 'Save all journal entries to unlock'}
+  </div>`;
+  journalHtml += '</div>';
+
+  document.getElementById('dtab-journal').innerHTML = journalHtml;
+
+  // Auto-save journal & enable complete button
+  d.journal.forEach((q, i) => {
+    const el = document.getElementById(`jq-${i}`);
+    if (el) el.addEventListener('input', () => { autoSaveJournal(dayNum); checkCompleteBtn(dayNum); });
+  });
+  const deepEl = document.getElementById('jq-deep');
+  if (deepEl) deepEl.addEventListener('input', () => { autoSaveJournal(dayNum); checkCompleteBtn(dayNum); });
+
+  // Day complete content
+  document.getElementById('day-complete').classList.remove('show');
+  document.getElementById('day-complete').innerHTML = '';
+
+  // Reset tabs
+  document.querySelectorAll('.dtab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.dtab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.dtab')[0].classList.add('active');
+  document.getElementById('dtab-lesson').classList.add('active');
+
+  showScreen('day');
+}
+
+function switchDayTab(name, el) {
+  document.querySelectorAll('.dtab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.dtab-content').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('dtab-' + name).classList.add('active');
+}
+
+function toggleProtocol(i) {
+  const dayNum = currentDay;
+  if (!progress[dayNum]) progress[dayNum] = { completed:false, protocolChecks:[] };
+  const checks = progress[dayNum].protocolChecks;
+  const idx = checks.indexOf(i);
+  if (idx > -1) checks.splice(idx, 1);
+  else checks.push(i);
+  save('dw21_progress', progress);
+  const el = document.getElementById(`ps-${i}`);
+  if (el) el.classList.toggle('done', checks.includes(i));
+  if ('vibrate' in navigator) navigator.vibrate(25);
+}
+
+function autoSaveJournal(dayNum) {
+  const d = DAYS[dayNum - 1];
+  const saved = {};
+  d.journal.forEach((q, i) => {
+    const el = document.getElementById(`jq-${i}`);
+    if (el) saved[i] = el.value;
+  });
+  const deepEl = document.getElementById('jq-deep');
+  if (deepEl) saved['deep'] = deepEl.value;
+  journalData[dayNum] = saved;
+  save('dw21_journal', journalData);
+}
+
+function checkCompleteBtn(dayNum) {
+  const d = DAYS[dayNum - 1];
+  const saved = journalData[dayNum] || {};
+  const hasEntries = d.journal.some((q, i) => (saved[i]||'').trim().length > 2);
+  const btn = document.getElementById('complete-btn');
+  if (btn && !isDayCompleted(dayNum)) {
+    btn.classList.toggle('disabled', !hasEntries);
+  }
+}
+
+/* ════════════════════════════════════════════════════
+   MINI TIMER
+════════════════════════════════════════════════════ */
+function fmtMins(mins) {
+  const m = Math.floor(mins), s = Math.round((mins - m) * 60);
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function toggleMiniTimer(idx, mins) {
+  const key = `${currentDay}-${idx}`;
+  const display = document.getElementById(`mtd-${idx}`);
+  const btn = document.getElementById(`mtb-${idx}`);
+
+  if (timerIntervals[key]) {
+    clearInterval(timerIntervals[key]);
+    delete timerIntervals[key];
+    delete timerStates[key];
+    btn.textContent = 'Start';
+    btn.classList.remove('running');
+    display.textContent = fmtMins(mins);
+    return;
+  }
+
+  let remaining = (timerStates[key] !== undefined) ? timerStates[key] : mins * 60;
+  btn.textContent = 'Pause';
+  btn.classList.add('running');
+
+  timerIntervals[key] = setInterval(() => {
+    remaining--;
+    timerStates[key] = remaining;
+    const m = Math.floor(remaining / 60), s = remaining % 60;
+    display.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (remaining <= 0) {
+      clearInterval(timerIntervals[key]);
+      delete timerIntervals[key];
+      display.textContent = 'Done ✓';
+      btn.textContent = 'Reset';
+      btn.classList.remove('running');
+      if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
+      timerStates[key] = -1;
+    }
+  }, 1000);
+}
+
+/* ════════════════════════════════════════════════════
+   COMPLETE DAY
+════════════════════════════════════════════════════ */
+function completeDay() {
+  const dayNum = currentDay;
+  if (isDayCompleted(dayNum)) { openDay(Math.min(dayNum + 1, 21)); return; }
+  autoSaveJournal(dayNum);
+  const d = DAYS[dayNum - 1];
+  const saved = journalData[dayNum] || {};
+  const hasEntries = d.journal.some((q, i) => (saved[i]||'').trim().length > 2);
+  if (!hasEntries) return;
+
+  if (!progress[dayNum]) progress[dayNum] = { completed:false, protocolChecks:[] };
+  progress[dayNum].completed = true;
+  progress[dayNum].date = new Date().toISOString();
+  save('dw21_progress', progress);
+
+  // Hide tabs, show completion
+  document.querySelector('.day-tabs').style.display = 'none';
+  document.querySelectorAll('.dtab-content').forEach(c => c.style.display = 'none');
+
+  const wColor = d.week===1?'#e8c547':d.week===2?'#47b8e8':'#47e8a0';
+  const completedCount = getCompletedCount();
+  const emojis = ['🎯','⚡','🔥','💎','🏆','✨','🌟'];
+  const emoji = emojis[dayNum % emojis.length];
+
+  let nextHtml = '';
+  if (dayNum < 21) {
+    const next = DAYS[dayNum];
+    nextHtml = `<div class="dc-next-card">
+      <div class="dcnc-label" style="color:${wColor}">TOMORROW — DAY ${dayNum+1}</div>
+      <div class="dcnc-title">${next.title}</div>
+      <div class="dcnc-sub">${next.premise.slice(0,100)}…</div>
+    </div>`;
+  } else {
+    nextHtml = `<div class="dc-next-card" style="border-color:${wColor};background:rgba(71,232,160,0.04)">
+      <div class="dcnc-label" style="color:var(--w3)">21 DAYS COMPLETE</div>
+      <div class="dcnc-title">You finished the programme.</div>
+      <div class="dcnc-sub">Your certificate is ready. The work continues.</div>
+    </div>`;
+  }
+
+  const comp = document.getElementById('day-complete');
+  comp.innerHTML = `
+    <div class="dc-emoji">${emoji}</div>
+    <div class="dc-big" style="color:${wColor}">Day ${dayNum} complete.</div>
+    <p style="font-size:14px;color:var(--muted2);margin:8px 0 20px;line-height:1.7;max-width:360px;margin:8px auto 20px;">
+      ${dayNum < 21 ? `${21 - dayNum} days remaining. Every day is a vote for who you are becoming.` : 'You did all 21 days. That is not common. Remember this feeling.'}
+    </p>
+    ${nextHtml}
+    ${dayNum === 21 
+      ? `<button class="complete-day-btn" style="background:var(--w1);color:#1a1200;margin-top:8px;" onclick="showCertificate()">View your certificate →</button>`
+      : `<button class="complete-day-btn" style="background:${wColor};color:${d.week===1?'#1a1200':d.week===2?'#001a2a':'#001a10'};" onclick="openDay(${dayNum+1})">Start Day ${dayNum+1} →</button>`}
+    <button class="back-dash-btn" onclick="showDash()">← Back to dashboard</button>`;
+  comp.classList.add('show');
+  window.scrollTo(0, document.getElementById('day-complete').offsetTop - 80);
+}
+
+/* ════════════════════════════════════════════════════
+   CERTIFICATE
+════════════════════════════════════════════════════ */
+function showCertificate() {
+  const done = getCompletedCount();
+  const totalSessions = done;
+  const startD = new Date(startDate);
+  const endD = new Date();
+  const dateStr = endD.toLocaleDateString('en-IN', {day:'numeric', month:'long', year:'numeric'});
+
+  document.getElementById('cert-wrap').innerHTML = `
+    <div style="text-align:center;margin-bottom:32px;" class="fade-in">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.12em;margin-bottom:8px;">COMPLETION CERTIFICATE</div>
+      <div style="font-family:'Playfair Display',serif;font-size:clamp(22px,5vw,32px);font-style:italic;color:var(--w3);">Congratulations.</div>
+    </div>
+    <div class="cert-card fade-in" style="animation-delay:0.2s">
+      <div class="cert-bg-lines"></div>
+      <div class="cert-inner">
+        <div class="cert-seal">🏆</div>
+        <div class="cert-eyebrow">FOCUS PROTOCOL · TIER 2</div>
+        <div class="cert-title">Deep Work System</div>
+        <div style="font-size:12px;color:var(--muted2);margin-bottom:8px;">This certifies that</div>
+        <div class="cert-name">You</div>
+        <div class="cert-sub">has completed the 21-Day Deep Work System — all lessons, all protocols, and all journal reflections — demonstrating a sustained commitment to the practice of deep, distraction-free work.</div>
+        <div class="cert-stats">
+          <div class="cstat"><div class="cstat-val">21</div><div class="cstat-label">DAYS</div></div>
+          <div class="cstat"><div class="cstat-val">${totalSessions}</div><div class="cstat-label">SESSIONS</div></div>
+          <div class="cstat"><div class="cstat-val">∞</div><div class="cstat-label">AHEAD</div></div>
+        </div>
+        <div class="cert-date">Completed on ${dateStr}</div>
+      </div>
+    </div>
+    <button class="share-cert-btn fade-in" style="animation-delay:0.4s" onclick="copyCertText()">Copy certificate to share</button>
+    <button class="upgrade-cert-btn fade-in" style="animation-delay:0.5s" onclick="window.open('tier3-mind-architect.html','_blank')">
+      Unlock the Mind Architect (Tier 3) →
+    </button>`;
+  showScreen('cert');
+}
+
+function copyCertText() {
+  const text = `I just completed the 21-Day Deep Work System.\n\n21 days. 21 sessions. Every lesson, every protocol, every journal reflection.\n\nI now know exactly how to do deep, distraction-free work — and why it matters.\n\nCertificate issued by Focus Protocol: focusprotocol.co`;
+  if (navigator.clipboard) navigator.clipboard.writeText(text);
+}
+
+/* ════════════════════════════════════════════════════
+   SCREEN MANAGER
+════════════════════════════════════════════════════ */
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+  // Restore day tabs if going back
+  if (name === 'day') {
+    const tabs = document.querySelector('.day-tabs');
+    if (tabs) tabs.style.display = 'flex';
+    document.querySelectorAll('.dtab-content').forEach(c => { c.style.display = ''; });
+    document.getElementById('day-complete').classList.remove('show');
+  }
+}
+
+/* ════════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════════ */
+renderDash();
+</script>
+</body>
+</html>
